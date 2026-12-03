@@ -1,6 +1,6 @@
 [package]
 name = "fb2-clean"
-version = "0.6.1"
+version = "0.6.2"
 authors = ["Ivan Reutov <nujievik@gmail.com>"]
 edition = "2024"
 rust-version = "1.88"
