@@ -1,10 +1,13 @@
 #[cfg(feature = "cli")]
 fn main() -> fb2_clean::Result<()> {
     use clap::Parser;
-    let mut cfg = fb2_clean::Config::parse();
+    use fb2_clean::{Config, Msg, cli::CliLogger};
+
+    Msg::set_lang_from_system_locale();
+    let mut cfg = Config::parse();
     cfg.output.create_dirs()?;
 
-    fb2_clean::cli::CliLogger::init();
+    CliLogger::init();
     let res = cfg.run();
     cfg.output.remove_created_dirs();
     res

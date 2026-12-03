@@ -2,11 +2,10 @@ use super::{Lang, Msg};
 use std::{
     env, fmt,
     str::FromStr,
-    sync::{LazyLock, RwLock},
+    sync::atomic::{AtomicU8, Ordering},
 };
 
-static LANG: LazyLock<RwLock<Lang>> =
-    LazyLock::new(|| RwLock::new(get_lang_from_system_locale().unwrap_or_default()));
+static LANG: AtomicU8 = AtomicU8::new(Lang::Eng as u8);
 
 /// Returns a localized string of [`Msg`].
 #[macro_export]
@@ -34,20 +33,28 @@ impl Msg {
 
     /// Returns the current language.
     pub fn lang() -> Lang {
-        LANG.read().map(|guard| *guard).unwrap_or_default()
+        const RUS_U8: u8 = Lang::Rus as u8;
+
+        match LANG.load(Ordering::Relaxed) {
+            RUS_U8 => Lang::Rus,
+            _ => Lang::Eng,
+        }
     }
 
-    /// Tries set language.
-    ///
-    /// # Errors
-    /// Returns an error if internal RwLock::write failed.
+    pub fn new_set_lang(lang: Lang) {
+        LANG.store(lang as u8, Ordering::Relaxed);
+    }
+
+    /// Always returns Ok
+    // TODO remove Result
     pub fn set_lang(lang: Lang) -> Result<(), String> {
-        if lang == Self::lang() {
-            Ok(())
-        } else {
-            LANG.write()
-                .map(|mut l| *l = lang)
-                .map_err(|e| e.to_string())
+        Msg::new_set_lang(lang);
+        Ok(())
+    }
+
+    pub fn set_lang_from_system_locale() {
+        if let Some(l) = get_lang_from_system_locale() {
+            Self::new_set_lang(l)
         }
     }
 }

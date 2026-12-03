@@ -7,6 +7,8 @@ fn main() -> eframe::Result<()> {
     #[cfg(target_os = "macos")]
     set_app_current_dir();
 
+    fb2_clean::Msg::set_lang_from_system_locale();
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([301.0, 482.0])

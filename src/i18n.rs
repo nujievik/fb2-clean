@@ -19,6 +19,7 @@ mod rus;
 
 /// A language of message.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
+#[repr(u8)]
 #[non_exhaustive]
 pub enum Lang {
     #[default]
